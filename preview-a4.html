@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نظام الفرسان</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الفرسان">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b0b;--bg2:#111111;--card:#151515;--card2:#1c1c1c;
+  --ink:#f5f1e6;--muted:#a79e8b;--gold:#d4af37;--gold2:#f0d27a;
+  --line:rgba(212,175,55,.22);--danger:#e0574a;--ok:#5fbf8f;--brand:#d4af37;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.7 Alexandria,system-ui,sans-serif;
+  max-width:520px;margin:0 auto;padding:0 14px calc(28px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;font-weight:700}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--card2);border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px;width:100%}
+input::placeholder,textarea::placeholder{color:#7d766a}
+input[type=color]{padding:4px;height:48px;width:64px;min-width:64px}
+
+.top{display:flex;align-items:center;gap:10px;padding:14px 2px 10px;position:sticky;top:0;background:linear-gradient(180deg,#0b0b0b 70%,rgba(11,11,11,.85));z-index:20}
+.top img{width:42px;height:42px;border-radius:12px;object-fit:cover;border:1px solid var(--line)}
+.top .nm{flex:1;min-width:0}
+.top h1{font-size:1.18rem;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sub{font-size:.72rem;color:var(--muted);margin-top:-2px}
+.iconbtn{background:transparent;border:1px solid var(--line);color:var(--gold);border-radius:12px;
+  width:42px;height:42px;display:grid;place-items:center;font-size:1.1rem}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:5px;margin:6px 0 12px}
+.tabs button{background:transparent;border:0;color:var(--muted);padding:10px;border-radius:10px;font-weight:700}
+.tabs button.on{background:linear-gradient(180deg,#e8c96a,#c9a227);color:#1a1408}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:1.25rem;color:var(--gold2);font-weight:700;line-height:1.3}
+.stat span{font-size:.7rem;color:var(--muted);display:block;line-height:1.35}
+
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 14px;font-weight:700}
+.btn.primary{background:linear-gradient(180deg,#e8c96a,#c9a227);color:#1a1408;border-color:transparent}
+.btn.big{width:100%;padding:15px;font-size:1.05rem;border-radius:14px;margin:6px 0 12px}
+.btn.ghost{background:transparent}
+.btn.sm{padding:8px 12px;font-size:.85rem;border-radius:10px}
+.btn:disabled{opacity:.5}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>*{flex:1;min-width:120px}
+.pill{display:inline-block;font-size:.72rem;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
+.pill.active{color:var(--ok);border-color:rgba(95,191,143,.5);background:rgba(95,191,143,.08)}
+.pill.soon{color:var(--gold2);border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.08)}
+.pill.expired{color:#ff9a86;border-color:rgba(224,87,74,.55);background:rgba(224,87,74,.1)}
+.pill.none{color:var(--muted);border-color:var(--line)}
+
+.pcard{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:12px;margin:9px 0;cursor:pointer}
+.pcard .ph{width:52px;height:52px;border-radius:12px;object-fit:cover;border:1px solid var(--line);background:var(--card2)}
+.pcard .ini{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:var(--card2);
+  border:1px solid var(--line);color:var(--gold);font-weight:700;font-size:1.1rem}
+.pcard .mid{flex:1;min-width:0}
+.pcard .n{font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .m{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m{font-size:.8rem;color:var(--muted)}
+.row>input[type=color]{flex:0 0 64px;min-width:64px}
+.pcard .end{text-align:left;font-size:.78rem;color:var(--muted)}
+.pcard .end b{display:block;color:var(--gold2);font-size:.95rem}
+
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+  padding:8px 14px;font-size:.85rem;white-space:nowrap}
+.chip.on{background:rgba(212,175,55,.14);border-color:var(--gold);color:var(--gold2);font-weight:700}
+
+.empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:.9rem}
+.msg{color:#ff9a86;font-size:.88rem;min-height:1.2em;margin:4px 0}
+.ok{color:var(--ok);font-size:.88rem}
+.settled{color:var(--ok)!important}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.datebtn{text-align:center}
+#dueInput{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}
+
+#sheet{position:fixed;inset:auto 0 0 0;background:var(--bg2);border-top:1px solid var(--gold);
+  border-radius:20px 20px 0 0;max-height:90vh;overflow:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));
+  z-index:60;box-shadow:0 -24px 60px rgba(0,0,0,.7)}
+#sheet .grab{width:46px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+#sheet h2{font-size:1.15rem;color:var(--gold2)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.kv span{display:block;font-size:.7rem;color:var(--muted)}
+.kv b{font-size:.98rem}
+.ledger{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+.ledger div{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0}
+summary{cursor:pointer;color:var(--gold2);font-weight:700;font-size:.9rem}
+#dues div{font-size:.85rem;padding:4px 0}
+.late{color:#ff9a86}
+
+#login,#signup{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:18px 0}
+#login input,#signup input{margin-bottom:10px}
+.brand{text-align:center;padding:26px 0 6px}
+.brand img{width:96px;height:96px;border-radius:22px;border:1px solid var(--line)}
+.brand h1{color:var(--gold2);font-size:1.5rem;margin-top:12px}
+.brand p{color:var(--muted);font-size:.85rem;margin:4px 0 0}
+.link{color:var(--gold2);background:none;border:0;padding:8px 0;font-size:.88rem;text-decoration:underline}
+[hidden]{display:none!important}
+
+
+/* ================= IRON / 3D THEME ================= */
+:root{
+  --bg:#07080a;--bg2:#0d0f12;--card:#15181c;--card2:#1d2127;
+  --ink:#eef1f5;--muted:#939ba5;--gold:#d4af37;--gold2:#f0d27a;
+  --line:rgba(255,255,255,.085);--goldline:rgba(212,175,55,.42);
+  --danger:#e0574a;--ok:#5fbf8f;--brand:#d4af37;
+  color-scheme:dark;
+}
+body{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E") repeat,
+    repeating-linear-gradient(114deg,rgba(255,255,255,.012) 0 2px,transparent 2px 6px),
+    radial-gradient(115% 55% at 50% -8%,#20252c 0%,#0c0e11 46%,#050608 100%);
+  background-attachment:scroll,fixed,fixed;
+  background-color:#050608;
+}
+h1,h2,h3{letter-spacing:.1px}
+
+/* ---- header ---- */
+.top{
+  background:
+    linear-gradient(180deg,rgba(34,39,46,.96),rgba(12,14,17,.94) 62%,rgba(7,8,10,.86));
+  border-bottom:1px solid var(--goldline);
+  box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 10px 26px -18px #000;
+  padding:12px 10px 10px;margin:0 -14px 6px;padding-inline:16px;
+  backdrop-filter:blur(6px);
+}
+.top img{border-radius:12px;border:1px solid rgba(255,255,255,.18);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 4px 14px -6px #000}
+.top h1{
+  background:linear-gradient(180deg,#fbeaa6,#d4af37 52%,#8a6a18);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 1px 0 rgba(0,0,0,.4);
+}
+.iconbtn{
+  background:linear-gradient(180deg,#2b3138,#14171b);
+  border:1px solid rgba(255,255,255,.14);color:var(--gold2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.6),0 4px 10px -6px #000;
+}
+
+/* ---- steel panels ---- */
+.card,.stat,.pcard,.tabs,details,#login,#signup,.kv div,#sheet .card{
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 34%),
+    linear-gradient(158deg,#232830 0%,#15181c 44%,#1a1e23 100%);
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.13),
+    inset 0 -1px 0 rgba(0,0,0,.7),
+    0 10px 24px -16px #000;
+}
+.card,.pcard,#login,#signup{border-radius:14px}
+.card::before,.pcard::before{content:"";display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.card,.pcard{position:relative;overflow:hidden}
+.card::before,.pcard::before{
+  background:linear-gradient(118deg,transparent 38%,rgba(255,255,255,.055) 48%,transparent 58%);
+}
+.stat{border-radius:13px}
+.stat b{
+  background:linear-gradient(180deg,#fbeaa6,#d4af37 60%,#a07d1d);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.55));
+}
+.stat span{color:#98a0aa}
+
+/* ---- tabs: steel rail + gold active ---- */
+.tabs{background:linear-gradient(180deg,#0e1114,#181c21);border:1px solid rgba(255,255,255,.09);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.8),inset 0 -1px 0 rgba(255,255,255,.07)}
+.tabs button{color:#8d95a0;display:flex;align-items:center;justify-content:center;gap:6px}
+.tabico{width:19px;height:19px;flex:0 0 19px;opacity:.82;filter:drop-shadow(0 1px 0 rgba(0,0,0,.55))}
+.tabs button.on .tabico{opacity:1}
+.tabs button.on{
+  background:linear-gradient(180deg,#fbeaa6 0%,#e3c05a 34%,#bd9524 66%,#e8c96a 100%);
+  color:#1a1408;border:1px solid rgba(255,240,190,.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 4px rgba(90,60,0,.55),0 4px 12px -6px rgba(212,175,55,.55);
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+
+/* ---- buttons ---- */
+.btn{
+  background:linear-gradient(180deg,#2c323a,#171b20 70%,#101317);
+  border:1px solid rgba(255,255,255,.14);color:#e8ecf1;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -2px 3px rgba(0,0,0,.6),0 6px 14px -10px #000;
+  text-shadow:0 1px 0 rgba(0,0,0,.5);
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{
+  background:linear-gradient(180deg,#fbeaa6 0%,#e3c05a 32%,#bd9524 64%,#e8c96a 100%);
+  color:#1a1408;border:1px solid rgba(255,240,190,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 4px rgba(90,60,0,.5),0 8px 20px -10px rgba(212,175,55,.65);
+  text-shadow:0 1px 0 rgba(255,255,255,.4);
+}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.14);box-shadow:none;color:#c8cfd7}
+.link{color:var(--gold2)}
+
+/* ---- inputs ---- */
+input,textarea,select{
+  background:linear-gradient(180deg,#0b0d10,#14181d);
+  border:1px solid rgba(255,255,255,.11);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.75),inset 0 -1px 0 rgba(255,255,255,.05);
+}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--goldline);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.75),0 0 0 3px rgba(212,175,55,.14)}
+input::placeholder,textarea::placeholder{color:#6d747d}
+
+/* ---- chips & pills ---- */
+.chip{background:linear-gradient(180deg,#20252b,#12161a);border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);color:#939ba5}
+.chip.on{background:linear-gradient(180deg,#e8c96a,#bd9524);border-color:rgba(255,240,190,.5);
+  color:#1a1408;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 12px -8px rgba(212,175,55,.7)}
+.pill{border-width:1px}
+
+/* ---- player card ---- */
+.pcard{border-radius:14px}
+.pcard .ph,.pcard .ini{
+  background:linear-gradient(160deg,#2a3037,#14181c);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 4px rgba(0,0,0,.6);
+}
+.pcard .ini{color:var(--gold2);text-shadow:0 1px 2px #000}
+.pcard .n{color:#f2f5f8}
+
+/* ---- sheet ---- */
+#sheet{
+  background:linear-gradient(180deg,#171b20 0%,#0c0f12 40%,#08090b 100%);
+  border-top:1px solid var(--goldline);
+  box-shadow:0 -1px 0 rgba(255,255,255,.12) inset,0 -30px 70px rgba(0,0,0,.85);
+}
+#sheet .grab{background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);height:4px}
+#sheet h2{
+  background:linear-gradient(180deg,#fbeaa6,#d4af37 60%,#a07d1d);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.ledger div{border-bottom:1px solid rgba(255,255,255,.05)}
+
+/* ---- brand / hero ---- */
+.brand{padding:10px 0 2px}
+.brand img{display:none}
+.brand h1{
+  font-size:1.62rem;margin-top:2px;
+  background:linear-gradient(180deg,#fdf3c4 0%,#f0d27a 34%,#d4af37 58%,#8a6a18 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 6px rgba(212,175,55,.25));
+}
+.brand p{color:#98a0aa;letter-spacing:.4px}
+.hero{display:block;width:100%;max-width:340px;margin:0 auto;padding:0}
+.hero svg{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 34px rgba(0,0,0,.85))}
+
+/* ---- salon: soft & clean ---- */
+body[data-k="salon"]{background-image:none;background-color:#0a0b0d}
+body[data-k="salon"] .card,
+body[data-k="salon"] .stat,
+body[data-k="salon"] .pcard,
+body[data-k="salon"] details{
+  background:linear-gradient(180deg,#191d22,#131619);
+  border:1px solid rgba(255,255,255,.06);
+  box-shadow:0 8px 22px -18px #000;
+  border-radius:18px;
+}
+body[data-k="salon"] .card::before,body[data-k="salon"] .pcard::before{display:none}
+body[data-k="salon"] .stat b{
+  background:none;-webkit-text-fill-color:initial;color:#f0d27a;filter:none;font-weight:700;
+}
+body[data-k="salon"] .btn{border-radius:14px;box-shadow:none;
+  background:linear-gradient(180deg,#20252b,#171b20)}
+body[data-k="salon"] .btn.primary{
+  background:linear-gradient(180deg,#f0d27a,#d4af37);color:#1a1408;
+  box-shadow:0 6px 18px -12px rgba(212,175,55,.7)
+}
+body[data-k="salon"] input,body[data-k="salon"] select{background:#0f1216;box-shadow:none;border-radius:14px}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<linearGradient id="mChrome" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#171b20"/><stop offset=".08" stop-color="#7d868f"/><stop offset=".2" stop-color="#eef4fa"/><stop offset=".34" stop-color="#8b939c"/><stop offset=".55" stop-color="#262b31"/><stop offset=".72" stop-color="#59616a"/><stop offset=".88" stop-color="#2a2f35"/><stop offset="1" stop-color="#0e1114"/>
+</linearGradient>
+<linearGradient id="mPlate" x1=".08" y1="0" x2=".92" y2="1">
+<stop offset="0" stop-color="#6d757e"/><stop offset=".12" stop-color="#b7c0ca"/><stop offset=".26" stop-color="#e6ecf3"/><stop offset=".42" stop-color="#7e8791"/><stop offset=".58" stop-color="#3b4148"/><stop offset=".72" stop-color="#2b3037"/><stop offset=".86" stop-color="#7c858f"/><stop offset="1" stop-color="#1c2026"/>
+</linearGradient>
+<linearGradient id="mRecess" x1=".2" y1="0" x2=".8" y2="1">
+<stop offset="0" stop-color="#3a4048"/><stop offset=".3" stop-color="#14181c"/><stop offset=".7" stop-color="#0d1013"/><stop offset="1" stop-color="#31373e"/>
+</linearGradient>
+<linearGradient id="mDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#333a41"/><stop offset=".5" stop-color="#14181c"/><stop offset="1" stop-color="#07090b"/></linearGradient>
+<linearGradient id="mRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#fff" stop-opacity=".25"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="mGold" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#6b4f14"/><stop offset=".14" stop-color="#e3c05a"/><stop offset=".3" stop-color="#fdf0b4"/><stop offset=".48" stop-color="#c9a227"/><stop offset=".68" stop-color="#6d5110"/><stop offset=".84" stop-color="#dcb94f"/><stop offset="1" stop-color="#5c430f"/>
+</linearGradient>
+<radialGradient id="mGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d4af37" stop-opacity=".42"/><stop offset=".5" stop-color="#d4af37" stop-opacity=".12"/><stop offset="1" stop-color="#d4af37" stop-opacity="0"/></radialGradient>
+<radialGradient id="mSpec" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<linearGradient id="mFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="mRefl" maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="270"><rect x="0" y="192" width="440" height="78" fill="url(#mFade)"/></mask>
+<filter id="mBlur8" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+<filter id="mBlur3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="mBlur1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
+<pattern id="mKnurl" width="4.5" height="4.5" patternUnits="userSpaceOnUse"><path d="M0 0v4.5" stroke="#fff" stroke-opacity=".09" stroke-width="1"/><path d="M2.2 0v4.5" stroke="#000" stroke-opacity=".22" stroke-width="1"/></pattern>
+<pattern id="mBrush" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5h3" stroke="#fff" stroke-opacity=".05" stroke-width="1"/><path d="M0 2h3" stroke="#000" stroke-opacity=".07" stroke-width="1"/></pattern>
+<g id="head">
+<circle cx="18" cy="0" r="58" fill="url(#mDark)"/>
+<circle cx="0" cy="0" r="60" fill="url(#mPlate)"/>
+<circle cx="0" cy="0" r="60" fill="url(#mBrush)" opacity=".55"/>
+<circle cx="0" cy="0" r="59" fill="none" stroke="url(#mRim)" stroke-width="2.6"/>
+<circle cx="0" cy="0" r="46" fill="url(#mRecess)"/>
+<circle cx="0" cy="0" r="45.5" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="1.6"/>
+<circle cx="0" cy="0" r="35" fill="url(#mPlate)"/>
+<circle cx="0" cy="0" r="35" fill="url(#mBrush)" opacity=".5"/>
+<circle cx="0" cy="0" r="34.5" fill="none" stroke="url(#mGold)" stroke-width="2.4"/>
+<circle cx="0" cy="0" r="20" fill="#05070a"/>
+<circle cx="0" cy="0" r="20" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.2"/>
+<ellipse cx="-22" cy="-30" rx="28" ry="13" fill="url(#mSpec)" opacity=".55" transform="rotate(-34 -22 -30)"/>
+<path d="M-48 34a56 56 0 0 0 66 24" stroke="#000" stroke-opacity=".45" stroke-width="7" fill="none" filter="url(#mBlur3)"/>
+</g>
+<g id="dumbBody">
+<rect x="156" y="108" width="128" height="44" rx="10" fill="url(#mChrome)"/>
+<rect x="156" y="108" width="128" height="44" rx="10" fill="url(#mKnurl)"/>
+<rect x="158" y="110" width="124" height="7" rx="3.5" fill="#fff" fill-opacity=".32" filter="url(#mBlur1)"/>
+<rect x="160" y="145" width="120" height="4" rx="2" fill="#000" fill-opacity=".4" filter="url(#mBlur1)"/>
+<g transform="translate(100,130)"><use href="#head"/></g>
+<g transform="translate(340,130) scale(-1,1)"><use href="#head"/></g>
+<rect x="156" y="104" width="10" height="52" rx="4" fill="url(#mGold)"/>
+<rect x="274" y="104" width="10" height="52" rx="4" fill="url(#mGold)"/>
+</g>
+
+<symbol id="ico-dumb" viewBox="0 0 24 24"><g fill="url(#mChrome)"><rect x="1.6" y="6.4" width="4.2" height="11.2" rx="1.7"/><rect x="18.2" y="6.4" width="4.2" height="11.2" rx="1.7"/><rect x="6.1" y="8.8" width="2.9" height="6.4" rx="1.3"/><rect x="15" y="8.8" width="2.9" height="6.4" rx="1.3"/><rect x="6.6" y="10.7" width="10.8" height="2.6" rx="1.3"/></g></symbol>
+</defs>
+<symbol id="hero-dumbbell" viewBox="0 0 440 270">
+<ellipse cx="220" cy="132" rx="208" ry="118" fill="url(#mGlow)"/>
+<g mask="url(#mRefl)"><g transform="translate(0,388) scale(1,-1)" opacity=".34" filter="url(#mBlur3)"><use href="#dumbBody"/></g></g>
+<ellipse cx="220" cy="196" rx="120" ry="12" fill="#000" opacity=".8" filter="url(#mBlur8)"/>
+<use href="#dumbBody"/>
+</symbol>
+
+</svg>
+
+
+<div class="brand" id="brand"><div class="hero"><svg viewBox="0 0 440 270" role="img" aria-label="دمبل حديد"><use href="#hero-dumbbell"/></svg></div><h1>نظام الفرسان</h1><p>إدارة الجيم والصالون</p></div>
+<div class="top" id="top" hidden>
+  <img id="logo" alt="" hidden>
+  <div class="nm"><h1 id="gymname">نظام الفرسان</h1><div class="sub" id="gymsub">إدارة الجيم</div></div>
+  <button class="iconbtn" id="cfg" aria-label="إعدادات الجيم">⚙</button>
+</div>
+
+<p class="msg" id="msg" role="alert"></p>
+
+<form id="login" hidden>
+  <h2 style="font-size:1.05rem;margin-bottom:12px">دخول</h2>
+  <input name="email" type="email" placeholder="الإيميل" aria-label="الإيميل" required>
+  <input name="pass" type="password" placeholder="كلمة السر" aria-label="كلمة السر" required>
+  <button class="btn primary big" type="submit">دخول</button>
+  <button type="button" class="link" id="tosignup">جيم جديد؟ اعمل حساب</button>
+</form>
+
+<form id="signup" hidden>
+  <h2 style="font-size:1.05rem;margin-bottom:12px">حساب جيم جديد</h2>
+  <input name="email" type="email" placeholder="الإيميل" aria-label="إيميل الجديد" required>
+  <input name="pass" type="password" placeholder="كلمة السر (٦ حروف على الأقل)" aria-label="كلمة سر الجديد" minlength="6" required>
+  <button class="btn primary big" type="submit">إنشاء الحساب</button>
+  <button type="button" class="link" id="tologin">عندي حساب — دخول</button>
+</form>
+
+<main id="app" hidden>
+  <div class="tabs"><button data-k="gym" class="on"><svg class="tabico" aria-hidden="true"><use href="#ico-dumb"/></svg><span>الجيم</span></button><button data-k="salon"><span>الصالون</span></button></div>
+
+  <section id="gymView">
+    <div class="stats">
+      <div class="stat"><b id="sPlayers">0</b><span>لاعب</span></div>
+      <div class="stat"><b id="sMonth">0</b><span>محصّل الشهر (جنيه)</span></div>
+      <div class="stat"><b id="sDue">0</b><span>متبقي عليهم (جنيه)</span></div>
+    </div>
+
+    <button class="btn primary big" id="addPlayer">+ إضافة لاعب</button>
+
+    <form id="add" hidden class="card">
+      <input name="cust" placeholder="اسم اللاعب" aria-label="اسم اللاعب" required>
+      <input name="phone" inputmode="tel" placeholder="الموبايل" aria-label="الموبايل" style="margin-top:8px" required>
+      <div class="row">
+        <select name="pack" aria-label="الباقة">
+          <option value="0">من غير اشتراك</option>
+          <option value="1">شهر</option>
+          <option value="3">٣ شهور</option>
+          <option value="6">٦ شهور</option>
+          <option value="12">سنة</option>
+        </select>
+        <input name="paid" type="number" min="0" step="0.01" placeholder="دفع كام؟ (اختياري)" aria-label="دفع كام">
+      </div>
+      <div class="row"><button class="btn primary" type="submit">حفظ اللاعب</button>
+      <button class="btn ghost" type="button" id="addCancel">إلغاء</button></div>
+    </form>
+
+    <input id="q" placeholder="دوّر بالاسم أو الموبايل أو الكود" aria-label="بحث">
+    <div class="chips" id="chips">
+      <button class="chip on" data-f="all">الكل</button>
+      <button class="chip" data-f="active">نشط</button>
+      <button class="chip" data-f="soon">قرب يخلص</button>
+      <button class="chip" data-f="expired">منتهي</button>
+    </div>
+    <div id="list"></div>
+
+    <details id="duesBox"><summary>مواعيد انتهاء الاشتراك</summary><div id="dues"></div></details>
+  </section>
+
+  <section id="salonView" hidden>
+    <div class="stats">
+      <div class="stat"><b id="qCount">0</b><span>في الدور</span></div>
+      <div class="stat"><b id="qDone">0</b><span>إيراد النهارده (جنيه)</span></div>
+      <div class="stat"><b id="qAvg">0</b><span>متوسط الخدمة (جنيه)</span></div>
+    </div>
+    <form id="addQ" class="card">
+      <input name="cust" placeholder="اسم العميل" aria-label="اسم العميل" required>
+      <input name="phone" inputmode="tel" placeholder="الموبايل" aria-label="موبايل العميل" style="margin-top:8px" required>
+      <div class="row">
+        <input name="service" placeholder="الخدمة" aria-label="الخدمة" required>
+        <input name="price" type="number" min="0" step="0.01" placeholder="السعر" aria-label="السعر" required>
+      </div>
+      <button class="btn primary big" type="submit" style="margin:12px 0 0">أضف للدور</button>
+    </form>
+    <div id="qlist"></div>
+  </section>
+
+  <button class="btn ghost big" id="req" style="margin-top:14px">اطلب اللي إنت عايزه</button>
+  <div id="reqbox" hidden class="card">
+    <textarea id="reqtext" rows="3" maxlength="2000" placeholder="اكتب اللي إنت عايزه" aria-label="اكتب طلبك"></textarea>
+    <div class="row"><button class="btn primary" id="reqsave" type="button">حفظ الطلب</button>
+    <a id="reqwa" class="btn ghost" target="_blank" rel="noopener" hidden style="text-align:center">ابعته واتساب</a></div>
+    <p id="reqok" class="ok" hidden>تم حفظ طلبك، وتقدر تبعته واتساب كمان.</p>
+  </div>
+
+  <div id="cfgbox" hidden class="card">
+    <p id="cfghint" hidden style="font-size:.88rem;color:var(--muted);margin:0 0 10px">أول مرة: سمّي الجيم، اختار لونه، وارفع شعاره. ينفع تسيبها وتكمل بالشكل الافتراضي.</p>
+    <input id="gname" placeholder="اسم الجيم" aria-label="اسم الجيم">
+    <div class="row" style="align-items:center">
+      <input id="gcolor" type="color" value="#d4af37" aria-label="لون الجيم">
+      <label class="btn ghost" style="text-align:center;position:relative;overflow:hidden">شعار الجيم
+        <input id="glogo" type="file" accept="image/*" style="position:absolute;inset:0;opacity:0">
+      </label>
+    </div>
+    <div class="row"><button class="btn primary" id="gsave" type="button">حفظ</button>
+    <button class="btn ghost" id="gskip" type="button" hidden>مش دلوقتي</button></div>
+  </div>
+
+  <button class="btn ghost big" id="out" style="margin-top:14px">خروج</button>
+</main>
+
+<div id="sheet" hidden>
+  <div class="grab"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2 id="shName">لاعب</h2>
+    <button class="iconbtn" id="shClose" aria-label="إغلاق">✕</button>
+  </div>
+  <div id="shBody"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const URL_="https://cmggyfiocgdtbnpfeodq.supabase.co", KEY="sb_publishable_Pz_IJbZqVhRTeKNjSFCT8g_UHuH6ATC";
+const db=supabase.createClient(URL_,KEY), $=id=>document.getElementById(id);
+const OWNER_PHONE='01021332453'; // رقم صاحب النظام — غيّره من هنا
+let pics=new Map(),rows=[],line=[],came=new Set(),done=0,soon=false,mode='gym',paid={total:0,month:0},
+    allDates=false,gymRow=null,pendingLogo=null,filter='all',openId=null;
+
+const el=(t,text,c)=>{const n=document.createElement(t);if(text!=null)n.textContent=text;if(c)n.className=c;return n};
+const ymd=d=>d.toLocaleDateString('en-CA');
+const money=n=>Number(n||0).toLocaleString('en-US');
+const who=n=>n===0?'0 لاعب':n===1?'لاعب واحد':n===2?'لاعبين':n<=10?n+' لاعبين':n+' لاعب';
+const isHex=c=>/^#[0-9a-fA-F]{6}$/.test(c||'');
+const arToEn=s=>String(s||'').replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776));
+const waPhone=p=>arToEn(p).replace(/\D/g,'').replace(/^0/,'20');
+const fail=e=>{$('msg').style.color='';$('msg').textContent=e?'حصلت مشكلة: '+(e.message||e):'';return e};
+const clearMsg=()=>{$('msg').style.color='';$('msg').textContent=''};
+
+async function all(build){
+  const size=1000;let out=[],from=0;
+  for(;;){
+    const {data,error}=await build().range(from,from+size-1);
+    if(error)return {data:out,error};
+    out=out.concat(data||[]);
+    if(!data||data.length<size)return {data:out,error:null};
+    from+=size;
+    if(from>=50000)return {data:out,error:null};
+  }
+}
+
+/* ---------- هوية الجيم ---------- */
+function applyGym(g){
+  const name=(g&&g.name&&g.name.trim())||'نظام الفرسان';
+  $('gymname').textContent=name;document.title=name;
+  document.documentElement.style.setProperty('--brand',(g&&isHex(g.color))?g.color:'#d4af37');
+  const img=$('logo');
+  if(g&&g.logo){img.src=g.logo;img.hidden=false}else{img.removeAttribute('src');img.hidden=true}
+}
+async function loadGym(){
+  const {data,error}=await db.from('gyms').select('*').limit(1);
+  if(error&&error.code!=='PGRST205'&&error.code!=='42P01')fail(error);
+  gymRow=(!error&&data&&data[0])||null;
+  applyGym(gymRow);
+  $('gname').value=(gymRow&&gymRow.name)||'';
+  $('gcolor').value=(gymRow&&isHex(gymRow.color))?gymRow.color:'#d4af37';
+  pendingLogo=null;
+  const first=!gymRow;
+  $('cfghint').hidden=!first;$('gskip').hidden=!first;
+  if(first&&!localStorage.getItem('gymOnbSkipped'))$('cfgbox').hidden=false;
+}
+
+/* ---------- تحميل البيانات ---------- */
+async function load(){
+  const {data,error}=await all(()=>db.from('balances').select('*').order('name').order('id'));
+  if(fail(error))return;
+  rows=data;draw();
+  const missing=rows.filter(r=>r.kind==='gym'&&!pics.has(r.id)).map(r=>r.id);
+  for(let i=0;i<missing.length;i+=100){
+    const p=await db.from('photos').select('customer_id,data').in('customer_id',missing.slice(i,i+100));
+    if(fail(p.error))break;
+    missing.slice(i,i+100).forEach(id=>pics.set(id,''));
+    p.data.forEach(x=>pics.set(x.customer_id,x.data));draw()}
+  const s=await all(()=>db.from('queue').select('*').is('done_at',null).order('id'));
+  if(!fail(s.error)){line=s.data;draw()}
+  const t=await all(()=>db.from('queue').select('price').gte('done_at',new Date(new Date().setHours(0,0,0,0)).toISOString()).order('id'));
+  if(!fail(t.error)){done=t.data.reduce((a,c)=>a+Number(c.price),0);draw()}
+  const v=await all(()=>db.from('visits').select('customer_id').eq('day',ymd(new Date())).order('customer_id').order('day'));
+  if(!fail(v.error)){came=new Set(v.data.map(x=>x.customer_id));draw()}
+  const gymIds=new Set(rows.filter(r=>r.kind==='gym').map(r=>r.id));
+  const pay=await all(()=>db.from('entries').select('amount,created_at,customer_id').lt('amount',0).order('id'));
+  if(!fail(pay.error)){
+    const now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1).toISOString();
+    let total=0,month=0;
+    for(const e of pay.data){
+      if(!gymIds.has(e.customer_id))continue;
+      const amt=Number(e.amount);
+      if(!(amt<0))continue;
+      const a=-amt;
+      total+=a;
+      if(e.created_at>=monthStart)month+=a;
+    }
+    paid={total,month};draw();
+  }
+}
+
+const daysLeft=r=>r.next_due?Math.round((new Date(r.next_due+'T12:00')-new Date(ymd(new Date())+'T12:00'))/864e5):null;
+function statusOf(r){
+  const d=daysLeft(r);
+  if(d===null)return 'none';
+  if(d<0)return 'expired';
+  if(d<=7)return 'soon';
+  return 'active';
+}
+const ST={active:'نشط',soon:'قرب يخلص',expired:'منتهي',none:'بدون تاريخ'};
+const PLAN={1:'شهر',3:'٣ شهور',6:'٦ شهور',12:'سنة'};
+
+/* ---------- الرسم ---------- */
+function draw(){
+  const today=ymd(new Date());
+  const salon=mode==='salon';
+  document.body.dataset.k=mode;
+  $('gymView').hidden=salon;$('salonView').hidden=!salon;
+  document.querySelectorAll('[data-k]').forEach(b=>b.className=b.dataset.k===mode?'on':'');
+  if(salon){drawQueue();return}
+  const gyms=rows.filter(r=>r.kind==='gym');
+  $('sPlayers').textContent=money(gyms.length);
+  $('sMonth').textContent=money(paid.month);
+  $('sDue').textContent=money(gyms.reduce((s,r)=>s+Number(r.balance),0));
+
+  const byDate=new Map();let noDate=0;
+  for(const r of gyms){if(!r.next_due){noDate++;continue}byDate.set(r.next_due,(byDate.get(r.next_due)||0)+1)}
+  const dts=[...byDate.entries()].sort((a,b)=>a[0]<b[0]?-1:1);
+  const cap=6,shown=allDates?dts:dts.slice(0,cap),dbox=$('dues');
+  const parts=[];
+  for(const [d,n] of shown)parts.push(el('div',d+' — '+who(n)+(d<today?' (منتهي)':''),d<today?'late':''));
+  if(dts.length>cap){
+    const rest=dts.slice(cap).reduce((s,x)=>s+x[1],0);
+    const b=el('button',allDates?'اقصر القائمة':'اعرض '+(dts.length-cap)+' تاريخ كمان ('+who(rest)+')','chip');
+    b.onclick=()=>{allDates=!allDates;draw()};
+    parts.push(b);
+  }
+  parts.push(el('div','من غير تاريخ انتهاء: '+who(noDate)));
+  dbox.replaceChildren(...parts);
+
+  const q=arToEn($('q').value.trim()).toLowerCase();
+  const shownRows=gyms.filter(r=>{
+    const st=statusOf(r);
+    if(filter!=='all'&&st!==filter)return false;
+    if(!q)return true;
+    return r.name.toLowerCase().includes(q)||String(r.phone||'').includes(q)||String(r.code||'')===q;
+  }).sort((a,b)=>{
+    const rank=r=>statusOf(r)==='expired'?0:statusOf(r)==='soon'?1:2;
+    const dr=rank(a)-rank(b);
+    if(dr!==0)return dr;
+    return (a.next_due||'9999')<(b.next_due||'9999')?-1:1;
+  });
+  $('list').replaceChildren(...shownRows.map(card));
+  if(!shownRows.length)$('list').append(el('p',gyms.length?'مفيش لاعب مطابق للفلتر ده.':'لسه مفيش لاعبين. اضغط «إضافة لاعب».','empty'));
+}
+
+function card(r){
+  const bal=Number(r.balance),st=statusOf(r),d=daysLeft(r);
+  const box=el('div','','pcard');
+  box.onclick=()=>openPlayer(r);
+  if(pics.get(r.id)){const im=el('img','','ph');im.src=pics.get(r.id);im.alt=r.name;box.append(im)}
+  else box.append(el('div',(r.name||'؟').trim().charAt(0),'ini'));
+  const mid=el('div','','mid');
+  const line=el('div','','m');
+  line.append(document.createTextNode('كود '),el('span',r.code,'num'),document.createTextNode(' · '),el('span',r.phone,'num'));
+  mid.append(el('div',r.name,'n'),line,el('span',ST[st],'pill '+st));
+  const end=el('div','','end');
+  const dt=el('div');
+  if(r.next_due)dt.append(el('span',r.next_due,'num')); else dt.textContent='بدون تاريخ';
+  end.append(el('b',bal===0?'مسدد':money(bal)+' ج',bal===0?'settled':''),dt);
+  box.append(mid,end);
+  return box;
+}
+
+function openPlayer(r){
+  openId=r.id;
+  $('shName').textContent=r.name;
+  const bal=Number(r.balance),st=statusOf(r);
+  const body=$('shBody');body.replaceChildren();
+  const kv=el('div','','kv');
+  const cell=(k,v,ltr)=>{const d=el('div');const b=el('b',v);if(ltr)b.className='num';d.append(el('span',k),b);return d};
+  kv.append(
+    cell('الموبايل',r.phone||'—',true),
+    cell('الكود',r.code||'—',true),
+    cell('نوع الاشتراك',PLAN[r.plan_months]||'—'),
+    cell('تاريخ البداية',r.started_on?r.started_on.split('-').reverse().join('/'):'—',!!r.started_on),
+    cell('تاريخ الانتهاء',r.next_due||'—',!!r.next_due),
+    cell('الحالة',ST[st]),
+    cell('إجمالي المدفوع','…'));
+  const dueCell=cell('المتبقي عليه',bal===0?'مسدد':money(bal)+' ج');
+  if(bal===0)dueCell.querySelector('b').className='settled';
+  kv.append(dueCell);
+  body.append(kv);
+
+  const row=el('div','','row');
+  const amt=el('input');amt.type='number';amt.min='0.01';amt.step='0.01';amt.placeholder='المبلغ';amt.setAttribute('aria-label','المبلغ');
+  const fmt=iso=>{if(!iso)return 'اختار التاريخ';const p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0]};
+  let dueVal=r.next_due||'',planVal=r.plan_months||0,startVal=r.started_on||'';
+  const dueBtn=el('button',fmt(dueVal),'btn datebtn');dueBtn.type='button';dueBtn.setAttribute('aria-label','تاريخ الانتهاء');
+  const due=el('input');due.type='date';due.id='dueInput';due.value=dueVal;
+  dueBtn.onclick=()=>{try{due.showPicker?due.showPicker():due.click()}catch(e){due.click()}};
+  due.onchange=()=>{dueVal=due.value;const sp=dueBtn.querySelector('span');dueBtn.textContent=fmt(dueVal)};
+  const pack=el('select');pack.setAttribute('aria-label','الباقة');
+  for(const [n,t] of [[0,'اختار باقة'],[1,'شهر'],[3,'٣ شهور'],[6,'٦ شهور'],[12,'سنة']])pack.add(new Option(t,n));
+  pack.onchange=()=>{const n=Number(pack.value);if(!n)return;
+    const base=(r.next_due&&r.next_due>ymd(new Date()))?r.next_due:ymd(new Date());
+    planVal=n;startVal=base;
+    const d2=new Date(base+'T12:00'),day=d2.getDate();
+    d2.setMonth(d2.getMonth()+n);if(d2.getDate()!==day)d2.setDate(0);
+    dueVal=ymd(d2);due.value=dueVal;dueBtn.textContent=fmt(dueVal)};
+
+  const act=(label,sign,cls)=>{const b=el('button',label,'btn '+cls);b.onclick=async()=>{
+    const v=Number(amt.value);
+    if(!(v>0)||(sign<0&&v>bal))return fail({message:'المبلغ غير صحيح'});
+    b.disabled=true;
+    const a=await db.from('entries').insert({customer_id:r.id,amount:sign*v});
+    if(!fail(a.error)){const patch={next_due:dueVal||null};if(planVal){patch.plan_months=planVal;patch.started_on=startVal||null}
+    const u=await db.from('customers').update(patch).eq('id',r.id);await load();const nr=rows.find(x=>x.id===r.id);if(nr)openPlayer(nr);else closeSheet();fail(u.error)}
+    b.disabled=false};return b};
+
+  row.append(pack);
+  body.append(row);
+  const row2=el('div','','row');
+  row2.append(amt,dueBtn,due);
+  body.append(row2);
+  const row3=el('div','','row');
+  row3.append(act('تجديد','1','primary'),act('دفعة','-1','ghost'));
+  body.append(row3);
+
+  db.from('entries').select('amount').eq('customer_id',r.id).lt('amount',0)
+    .then(({data,error})=>{
+      if(error)return;
+      const total=(data||[]).reduce((s,e)=>s+Math.abs(Number(e.amount)),0);
+      const cells=body.querySelectorAll('.kv b');
+      if(cells[6])cells[6].textContent=money(total)+' ج';
+    });
+  const led=el('div','','ledger');
+  led.append(el('div','آخر الحركات'));
+  db.from('entries').select('amount,created_at').eq('customer_id',r.id).order('created_at',{ascending:false}).limit(8)
+    .then(({data,error})=>{
+      if(error)return;
+      if(!data.length)led.append(el('div','مفيش حركات لسه.'));
+      data.forEach(e=>{const a=Number(e.amount);
+        const line=el('div');
+        line.append(el('span',ymd(new Date(e.created_at))),el('b',(a>0?'دين ':'دفعة ')+money(Math.abs(a)),a>0?'late':'ok'));
+        led.append(line)});
+    });
+  body.append(led);
+
+  const tools=el('div','','row');
+  const wa=el('a','واتساب','btn ghost');wa.target='_blank';wa.rel='noopener';
+  const d=daysLeft(r);
+  const txt=d===null?`أهلاً ${r.name}، للتذكير: عليك ${bal} جنيه`:
+    d<0?`أهلاً ${r.name}، برجاء التجديد، نظرًا لانتهاء الاشتراك يوم ${r.next_due}.`:
+    d===0?`أهلاً ${r.name}، برجاء التجديد، اشتراكك بينتهي النهارده.`:
+    d<=7?`أهلاً ${r.name}، برجاء التجديد، نظرًا لانتهاء الاشتراك خلال ${d===1?'يوم واحد':d===2?'يومين':d+' أيام'}.`:
+    `أهلاً ${r.name}، اشتراكك ساري لحد ${r.next_due}.`;
+  wa.href='https://wa.me/'+waPhone(r.phone)+'?text='+encodeURIComponent(txt+(bal>0?` المتبقي عليك ${bal} جنيه.`:''));
+  const edit=el('button','تعديل','btn ghost');edit.onclick=async()=>{
+    const n=prompt('اسم اللاعب',r.name);if(n===null)return;
+    const p=prompt('الموبايل',r.phone);if(p===null)return;
+    if(!n.trim()||!p.trim())return fail({message:'الاسم والموبايل مطلوبين'});
+    const y=await db.from('customers').update({name:n.trim(),phone:p.trim()}).eq('id',r.id);
+    if(!fail(y.error)){await load();const nr=rows.find(x=>x.id===r.id);if(nr)openPlayer(nr);else closeSheet()}
+  };
+  const del=el('button','حذف','btn ghost');del.onclick=async()=>{
+    if(bal!==0)return fail({message:`مش هينفع تمسح ${r.name} وعليه ${bal} جنيه. سجّل دفعة تخلي الرصيد صفر الأول، وبعدها امسحه.`});
+    if(!confirm('لو مسحت اللاعب، هيتمسح معاه صورته وكل حركاته (دين ودفعات) نهائي. تكمل؟'))return;
+    const y=await db.from('customers').delete().eq('id',r.id);
+    if(!fail(y.error)){pics.delete(r.id);closeSheet();load()}
+  };
+  tools.append(wa,edit,del);
+  body.append(tools);
+  $('sheet').hidden=false;
+}
+function closeSheet(){openId=null;$('sheet').hidden=true}
+
+/* ---------- الصالون ---------- */
+function drawQueue(){
+  const avg=line.length?line.reduce((s,c)=>s+Number(c.price),0)/line.length:0;
+  $('qCount').textContent=money(line.length);
+  $('qDone').textContent=money(done);
+  $('qAvg').textContent=money(Math.round(avg));
+  $('qlist').replaceChildren(...line.map((c,i)=>{
+    const box=el('div','','card');
+    const head=el('div','');head.style.display='flex';head.style.justifyContent='space-between';head.style.alignItems='center';
+    head.append(el('b',c.name),el('span','#'+(i+1),'pill soon'));
+    box.append(head,el('div',`${c.service} · ${money(c.price)} جنيه`, 'm'));
+    const row=el('div','','row');
+    const wa=el('a','واتساب','btn ghost');wa.target='_blank';wa.rel='noopener';
+    wa.href='https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(`أهلاً ${c.name}، قدامك ${i} في الدور.`);
+    const end=el('button','خلص','btn primary');
+    const cancel=el('button','إلغاء','btn ghost');
+    const run=async(b,q)=>{b.disabled=true;const {error}=await q;if(!fail(error))load();else b.disabled=false};
+    end.onclick=()=>run(end,db.from('queue').update({done_at:new Date().toISOString()}).eq('id',c.id));
+    cancel.onclick=()=>{if(!confirm('تلغي اللي في الدور؟'))return;run(cancel,db.from('queue').delete().eq('id',c.id))};
+    row.append(wa,end,cancel);box.append(row);
+    return box;
+  }));
+  if(!line.length)$('qlist').append(el('p','مفيش حد في الدور.','empty'));
+}
+
+/* ---------- إعدادات ---------- */
+$('cfg').onclick=()=>{$('cfgbox').hidden=!$('cfgbox').hidden};
+$('glogo').onchange=async()=>{
+  const f=$('glogo').files[0];if(!f)return;
+  try{
+    const im=await createImageBitmap(f),side=Math.min(im.width,im.height),c=el('canvas');
+    c.width=c.height=240;
+    c.getContext('2d').drawImage(im,(im.width-side)/2,(im.height-side)/2,side,side,0,0,240,240);
+    pendingLogo=c.toDataURL('image/jpeg',0.7);
+  }catch(e){fail({message:'الصورة دي ما تنفعش، جرّب صورة تانية'})}
+};
+$('gsave').onclick=async()=>{
+  const patch={name:$('gname').value.trim(),color:$('gcolor').value};
+  if(pendingLogo)patch.logo=pendingLogo;
+  const q=gymRow?db.from('gyms').update(patch).eq('owner',gymRow.owner):db.from('gyms').insert(patch);
+  const {error}=await q;
+  if(!fail(error)){pendingLogo=null;localStorage.removeItem('gymOnbSkipped');await loadGym();$('cfgbox').hidden=true}
+};
+$('gskip').onclick=()=>{localStorage.setItem('gymOnbSkipped','1');$('cfgbox').hidden=true};
+
+/* ---------- طلبات ---------- */
+$('req').onclick=()=>{$('reqbox').hidden=!$('reqbox').hidden};
+$('reqsave').onclick=async()=>{
+  const body=$('reqtext').value.trim();
+  if(!body)return fail({message:'اكتب طلبك الأول'});
+  const {error}=await db.from('requests').insert({body});
+  if(fail(error))return;
+  const link=$('reqwa');
+  link.href='https://wa.me/'+waPhone(OWNER_PHONE)+'?text='+encodeURIComponent(body);
+  link.hidden=false;
+  $('reqtext').value='';
+  $('reqok').hidden=false;
+};
+
+/* ---------- إضافة لاعب ---------- */
+$('addPlayer').onclick=()=>{const f=$('add');f.hidden=!f.hidden;if(!f.hidden){f.cust.value='';f.phone.value='';f.paid.value='';f.pack.value='0';f.cust.focus()}};
+$('addCancel').onclick=()=>{$('add').hidden=true};
+$('add').onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.target,months=Number(f.pack.value),paidNow=Number(f.paid.value)||0;
+  let nextDue=null;
+  if(months){const d=new Date();const day=d.getDate();d.setMonth(d.getMonth()+months);if(d.getDate()!==day)d.setDate(0);nextDue=ymd(d)}
+  const {data,error}=await db.from('customers').insert({name:f.cust.value.trim(),phone:f.phone.value.trim(),kind:'gym',next_due:nextDue,plan_months:months||null,started_on:months?ymd(new Date()):null}).select('id');
+  if(fail(error))return;
+  if(paidNow>0&&data&&data[0]){
+    const a=await db.from('entries').insert({customer_id:data[0].id,amount:-paidNow});
+    if(fail(a.error))return;
+  }
+  f.reset();f.hidden=true;$('addPlayer').hidden=false;
+  load();
+};
+
+/* ---------- بحث وفلتر ---------- */
+$('q').oninput=draw;
+document.querySelectorAll('#chips .chip').forEach(b=>b.onclick=()=>{
+  filter=b.dataset.f;
+  document.querySelectorAll('#chips .chip').forEach(x=>x.className='chip'+(x.dataset.f===filter?' on':''));
+  draw();
+});
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{mode=b.dataset.k;closeSheet();draw()});
+$('shClose').onclick=closeSheet;
+
+/* ---------- صالون: إضافة ---------- */
+$('addQ').onsubmit=async e=>{
+  e.preventDefault();const f=e.target;
+  const {error}=await db.from('queue').insert({name:f.cust.value.trim(),phone:f.phone.value.trim(),service:f.service.value.trim(),price:f.price.value});
+  if(!fail(error)){f.reset();load()}
+};
+
+/* ---------- دخول / حساب جديد ---------- */
+$('tosignup').onclick=()=>{$('login').hidden=true;$('signup').hidden=false;clearMsg()};
+$('tologin').onclick=()=>{$('signup').hidden=true;$('login').hidden=false;clearMsg()};
+$('login').onsubmit=async e=>{
+  e.preventDefault();const f=e.target;clearMsg();
+  const {error}=await db.auth.signInWithPassword({email:f.email.value.trim(),password:f.pass.value});
+  if(!fail(error)){f.reset();show()}
+};
+$('signup').onsubmit=async e=>{
+  e.preventDefault();const f=e.target;clearMsg();
+  const {data,error}=await db.auth.signUp({email:f.email.value.trim(),password:f.pass.value,
+    options:{emailRedirectTo:location.origin+location.pathname}});
+  if(fail(error))return;
+  if(data&&data.session){f.reset();show();return}
+  f.reset();
+  $('msg').textContent='تم إنشاء الحساب. افتح الإيميل وأكد الحساب، وبعدها ادخل من هنا.';
+  $('msg').style.color='var(--ok)';
+};
+$('out').onclick=async()=>{
+  await db.auth.signOut();
+  pics.clear();rows=[];line=[];done=0;came=new Set();soon=false;mode='gym';paid={total:0,month:0};allDates=false;
+  filter='all';closeSheet();$('list').replaceChildren();$('qlist').replaceChildren();
+  $('cfgbox').hidden=true;$('reqbox').hidden=true;$('reqwa').hidden=true;$('reqok').hidden=true;
+  $('add').hidden=true;
+  show();
+};
+
+async function show(){
+  const {data}=await db.auth.getSession(),on=!!data.session;
+  $('login').hidden=on;$('signup').hidden=true;$('app').hidden=!on;$('top').hidden=!on;$('brand').hidden=on;
+  if(on){loadGym();load()}else{applyGym(null);gymRow=null;pendingLogo=null;$('cfgbox').hidden=true}
+}
+show();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
