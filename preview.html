@@ -85,6 +85,10 @@ input[type=color]{padding:4px;height:48px;width:64px;min-width:64px}
 .empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:.9rem}
 .msg{color:#ff9a86;font-size:.88rem;min-height:1.2em;margin:4px 0}
 .ok{color:var(--ok);font-size:.88rem}
+.settled{color:var(--ok)!important}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.datebtn{text-align:center}
+#dueInput{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}
 
 #sheet{position:fixed;inset:auto 0 0 0;background:var(--bg2);border-top:1px solid var(--gold);
   border-radius:20px 20px 0 0;max-height:90vh;overflow:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));
@@ -377,11 +381,13 @@ function card(r){
   if(pics.get(r.id)){const im=el('img','','ph');im.src=pics.get(r.id);im.alt=r.name;box.append(im)}
   else box.append(el('div',(r.name||'؟').trim().charAt(0),'ini'));
   const mid=el('div','','mid');
-  mid.append(el('div',r.name,'n'),
-    el('div','كود '+r.code+' · '+r.phone,'m'),
-    el('span',ST[st],'pill '+st));
+  const line=el('div','','m');
+  line.append(document.createTextNode('كود '),el('span',r.code,'num'),document.createTextNode(' · '),el('span',r.phone,'num'));
+  mid.append(el('div',r.name,'n'),line,el('span',ST[st],'pill '+st));
   const end=el('div','','end');
-  end.append(el('b',bal===0?'مسدد':money(bal)+' ج'),el('div',r.next_due?r.next_due:'بدون تاريخ'));
+  const dt=el('div');
+  if(r.next_due)dt.append(el('span',r.next_due,'num')); else dt.textContent='بدون تاريخ';
+  end.append(el('b',bal===0?'مسدد':money(bal)+' ج',bal===0?'settled':''),dt);
   box.append(mid,end);
   return box;
 }
@@ -392,40 +398,48 @@ function openPlayer(r){
   const bal=Number(r.balance),st=statusOf(r);
   const body=$('shBody');body.replaceChildren();
   const kv=el('div','','kv');
-  const cell=(k,v)=>{const d=el('div');d.append(el('span',k),el('b',v));return d};
+  const cell=(k,v,ltr)=>{const d=el('div');const b=el('b',v);if(ltr)b.className='num';d.append(el('span',k),b);return d};
   kv.append(
-    cell('الموبايل',r.phone||'—'),
-    cell('الكود',r.code||'—'),
+    cell('الموبايل',r.phone||'—',true),
+    cell('الكود',r.code||'—',true),
     cell('نوع الاشتراك','—'),
     cell('تاريخ البداية','—'),
-    cell('تاريخ الانتهاء',r.next_due||'—'),
+    cell('تاريخ الانتهاء',r.next_due||'—',!!r.next_due),
     cell('الحالة',ST[st]),
-    cell('إجمالي المدفوع','…'),
-    cell('المتبقي عليه',bal===0?'مسدد':money(bal)+' ج'));
+    cell('إجمالي المدفوع','…'));
+  const dueCell=cell('المتبقي عليه',bal===0?'مسدد':money(bal)+' ج');
+  if(bal===0)dueCell.querySelector('b').className='settled';
+  kv.append(dueCell);
   body.append(kv);
 
   const row=el('div','','row');
   const amt=el('input');amt.type='number';amt.min='0.01';amt.step='0.01';amt.placeholder='المبلغ';amt.setAttribute('aria-label','المبلغ');
-  const due=el('input');due.type='date';due.value=r.next_due||'';due.setAttribute('aria-label','تاريخ الانتهاء');
+  const fmt=iso=>{if(!iso)return 'اختار التاريخ';const p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0]};
+  let dueVal=r.next_due||'';
+  const dueBtn=el('button',fmt(dueVal),'btn datebtn');dueBtn.type='button';dueBtn.setAttribute('aria-label','تاريخ الانتهاء');
+  const due=el('input');due.type='date';due.id='dueInput';due.value=dueVal;
+  dueBtn.onclick=()=>{try{due.showPicker?due.showPicker():due.click()}catch(e){due.click()}};
+  due.onchange=()=>{dueVal=due.value;const sp=dueBtn.querySelector('span');dueBtn.textContent=fmt(dueVal)};
   const pack=el('select');pack.setAttribute('aria-label','الباقة');
   for(const [n,t] of [[0,'اختار باقة'],[1,'شهر'],[3,'٣ شهور'],[6,'٦ شهور'],[12,'سنة']])pack.add(new Option(t,n));
   pack.onchange=()=>{const n=Number(pack.value);if(!n)return;
     const base=(r.next_due&&r.next_due>ymd(new Date()))?r.next_due:ymd(new Date());
     const d2=new Date(base+'T12:00'),day=d2.getDate();
-    d2.setMonth(d2.getMonth()+n);if(d2.getDate()!==day)d2.setDate(0);due.value=ymd(d2)};
+    d2.setMonth(d2.getMonth()+n);if(d2.getDate()!==day)d2.setDate(0);
+    dueVal=ymd(d2);due.value=dueVal;dueBtn.textContent=fmt(dueVal)};
 
   const act=(label,sign,cls)=>{const b=el('button',label,'btn '+cls);b.onclick=async()=>{
     const v=Number(amt.value);
     if(!(v>0)||(sign<0&&v>bal))return fail({message:'المبلغ غير صحيح'});
     b.disabled=true;
     const a=await db.from('entries').insert({customer_id:r.id,amount:sign*v});
-    if(!fail(a.error)){const u=await db.from('customers').update({next_due:due.value||null}).eq('id',r.id);await load();const nr=rows.find(x=>x.id===r.id);if(nr)openPlayer(nr);else closeSheet();fail(u.error)}
+    if(!fail(a.error)){const u=await db.from('customers').update({next_due:dueVal||null}).eq('id',r.id);await load();const nr=rows.find(x=>x.id===r.id);if(nr)openPlayer(nr);else closeSheet();fail(u.error)}
     b.disabled=false};return b};
 
   row.append(pack);
   body.append(row);
   const row2=el('div','','row');
-  row2.append(amt,due);
+  row2.append(amt,dueBtn,due);
   body.append(row2);
   const row3=el('div','','row');
   row3.append(act('تجديد','1','primary'),act('دفعة','-1','ghost'));
