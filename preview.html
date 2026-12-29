@@ -115,11 +115,257 @@ summary{cursor:pointer;color:var(--gold2);font-weight:700;font-size:.9rem}
 .brand p{color:var(--muted);font-size:.85rem;margin:4px 0 0}
 .link{color:var(--gold2);background:none;border:0;padding:8px 0;font-size:.88rem;text-decoration:underline}
 [hidden]{display:none!important}
+
+/* ================= IRON / 3D THEME ================= */
+:root{
+  --bg:#07080a;--bg2:#0d0f12;--card:#15181c;--card2:#1d2127;
+  --ink:#eef1f5;--muted:#939ba5;--gold:#d4af37;--gold2:#f0d27a;
+  --line:rgba(255,255,255,.085);--goldline:rgba(212,175,55,.42);
+  --danger:#e0574a;--ok:#5fbf8f;--brand:#d4af37;
+  color-scheme:dark;
+}
+body{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E") repeat,
+    repeating-linear-gradient(114deg,rgba(255,255,255,.012) 0 2px,transparent 2px 6px),
+    radial-gradient(115% 55% at 50% -8%,#20252c 0%,#0c0e11 46%,#050608 100%);
+  background-attachment:scroll,fixed,fixed;
+  background-color:#050608;
+}
+h1,h2,h3{letter-spacing:.1px}
+
+/* ---- header ---- */
+.top{
+  background:
+    linear-gradient(180deg,rgba(34,39,46,.96),rgba(12,14,17,.94) 62%,rgba(7,8,10,.86));
+  border-bottom:1px solid var(--goldline);
+  box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 10px 26px -18px #000;
+  padding:12px 10px 10px;margin:0 -14px 6px;padding-inline:16px;
+  backdrop-filter:blur(6px);
+}
+.top img{border-radius:12px;border:1px solid rgba(255,255,255,.18);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 4px 14px -6px #000}
+.top h1{
+  background:linear-gradient(180deg,#fbeaa6,#d4af37 52%,#8a6a18);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 1px 0 rgba(0,0,0,.4);
+}
+.iconbtn{
+  background:linear-gradient(180deg,#2b3138,#14171b);
+  border:1px solid rgba(255,255,255,.14);color:var(--gold2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.6),0 4px 10px -6px #000;
+}
+
+/* ---- steel panels ---- */
+.card,.stat,.pcard,.tabs,details,#login,#signup,.kv div,#sheet .card{
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 34%),
+    linear-gradient(158deg,#232830 0%,#15181c 44%,#1a1e23 100%);
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.13),
+    inset 0 -1px 0 rgba(0,0,0,.7),
+    0 10px 24px -16px #000;
+}
+.card,.pcard,#login,#signup{border-radius:14px}
+.card::before,.pcard::before{content:"";display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.card,.pcard{position:relative;overflow:hidden}
+.card::before,.pcard::before{
+  background:linear-gradient(118deg,transparent 38%,rgba(255,255,255,.055) 48%,transparent 58%);
+}
+.stat{border-radius:13px}
+.stat b{
+  background:linear-gradient(180deg,#fbeaa6,#d4af37 60%,#a07d1d);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.55));
+}
+.stat span{color:#98a0aa}
+
+/* ---- tabs: steel rail + gold active ---- */
+.tabs{background:linear-gradient(180deg,#0e1114,#181c21);border:1px solid rgba(255,255,255,.09);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.8),inset 0 -1px 0 rgba(255,255,255,.07)}
+.tabs button{color:#8d95a0}
+.tabs button.on{
+  background:linear-gradient(180deg,#fbeaa6 0%,#e3c05a 34%,#bd9524 66%,#e8c96a 100%);
+  color:#1a1408;border:1px solid rgba(255,240,190,.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 4px rgba(90,60,0,.55),0 4px 12px -6px rgba(212,175,55,.55);
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+
+/* ---- buttons ---- */
+.btn{
+  background:linear-gradient(180deg,#2c323a,#171b20 70%,#101317);
+  border:1px solid rgba(255,255,255,.14);color:#e8ecf1;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -2px 3px rgba(0,0,0,.6),0 6px 14px -10px #000;
+  text-shadow:0 1px 0 rgba(0,0,0,.5);
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{
+  background:linear-gradient(180deg,#fbeaa6 0%,#e3c05a 32%,#bd9524 64%,#e8c96a 100%);
+  color:#1a1408;border:1px solid rgba(255,240,190,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 4px rgba(90,60,0,.5),0 8px 20px -10px rgba(212,175,55,.65);
+  text-shadow:0 1px 0 rgba(255,255,255,.4);
+}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.14);box-shadow:none;color:#c8cfd7}
+.link{color:var(--gold2)}
+
+/* ---- inputs ---- */
+input,textarea,select{
+  background:linear-gradient(180deg,#0b0d10,#14181d);
+  border:1px solid rgba(255,255,255,.11);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.75),inset 0 -1px 0 rgba(255,255,255,.05);
+}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--goldline);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.75),0 0 0 3px rgba(212,175,55,.14)}
+input::placeholder,textarea::placeholder{color:#6d747d}
+
+/* ---- chips & pills ---- */
+.chip{background:linear-gradient(180deg,#20252b,#12161a);border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);color:#939ba5}
+.chip.on{background:linear-gradient(180deg,#e8c96a,#bd9524);border-color:rgba(255,240,190,.5);
+  color:#1a1408;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 12px -8px rgba(212,175,55,.7)}
+.pill{border-width:1px}
+
+/* ---- player card ---- */
+.pcard{border-radius:14px}
+.pcard .ph,.pcard .ini{
+  background:linear-gradient(160deg,#2a3037,#14181c);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 4px rgba(0,0,0,.6);
+}
+.pcard .ini{color:var(--gold2);text-shadow:0 1px 2px #000}
+.pcard .n{color:#f2f5f8}
+
+/* ---- sheet ---- */
+#sheet{
+  background:linear-gradient(180deg,#171b20 0%,#0c0f12 40%,#08090b 100%);
+  border-top:1px solid var(--goldline);
+  box-shadow:0 -1px 0 rgba(255,255,255,.12) inset,0 -30px 70px rgba(0,0,0,.85);
+}
+#sheet .grab{background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);height:4px}
+#sheet h2{
+  background:linear-gradient(180deg,#fbeaa6,#d4af37 60%,#a07d1d);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.ledger div{border-bottom:1px solid rgba(255,255,255,.05)}
+
+/* ---- brand / hero ---- */
+.brand{padding:10px 0 2px}
+.brand img{display:none}
+.brand h1{
+  font-size:1.62rem;margin-top:2px;
+  background:linear-gradient(180deg,#fdf3c4 0%,#f0d27a 34%,#d4af37 58%,#8a6a18 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 6px rgba(212,175,55,.25));
+}
+.brand p{color:#98a0aa;letter-spacing:.4px}
+.hero{display:block;width:100%;max-width:340px;margin:0 auto;padding:0}
+.hero svg{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 34px rgba(0,0,0,.85))}
+.hero-mini{display:block;width:100%;max-width:220px;margin:-2px auto 4px;opacity:.98}
+.hero-mini svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 22px rgba(0,0,0,.8))}
+
+/* ---- salon: soft & clean ---- */
+body[data-k="salon"]{background-image:none;background-color:#0a0b0d}
+body[data-k="salon"] .card,
+body[data-k="salon"] .stat,
+body[data-k="salon"] .pcard,
+body[data-k="salon"] details{
+  background:linear-gradient(180deg,#191d22,#131619);
+  border:1px solid rgba(255,255,255,.06);
+  box-shadow:0 8px 22px -18px #000;
+  border-radius:18px;
+}
+body[data-k="salon"] .card::before,body[data-k="salon"] .pcard::before{display:none}
+body[data-k="salon"] .stat b{
+  background:none;-webkit-text-fill-color:initial;color:#f0d27a;filter:none;font-weight:700;
+}
+body[data-k="salon"] .btn{border-radius:14px;box-shadow:none;
+  background:linear-gradient(180deg,#20252b,#171b20)}
+body[data-k="salon"] .btn.primary{
+  background:linear-gradient(180deg,#f0d27a,#d4af37);color:#1a1408;
+  box-shadow:0 6px 18px -12px rgba(212,175,55,.7)
+}
+body[data-k="salon"] input,body[data-k="salon"] select{background:#0f1216;box-shadow:none;border-radius:14px}
+body[data-k="salon"] .hero-mini{display:none}
+
 </style>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<linearGradient id="mChrome" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#20252b"/><stop offset=".1" stop-color="#98a2ac"/><stop offset=".24" stop-color="#eef4fa"/><stop offset=".38" stop-color="#8b939c"/><stop offset=".58" stop-color="#2f353c"/><stop offset=".76" stop-color="#5d656e"/><stop offset="1" stop-color="#12151a"/>
+</linearGradient>
+<linearGradient id="mPlate" x1=".1" y1="0" x2=".9" y2="1">
+<stop offset="0" stop-color="#5a626b"/><stop offset=".13" stop-color="#a8b1bb"/><stop offset=".28" stop-color="#dbe2ea"/><stop offset=".44" stop-color="#6d757e"/><stop offset=".6" stop-color="#383e45"/><stop offset=".76" stop-color="#7c858f"/><stop offset=".9" stop-color="#aeb7c1"/><stop offset="1" stop-color="#242a30"/>
+</linearGradient>
+<linearGradient id="mDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3037"/><stop offset=".45" stop-color="#14181c"/><stop offset="1" stop-color="#0a0c0f"/></linearGradient>
+<linearGradient id="mGold" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#8a6a18"/><stop offset=".16" stop-color="#e3c05a"/><stop offset=".32" stop-color="#fbeaa6"/><stop offset=".5" stop-color="#c9a227"/><stop offset=".7" stop-color="#7d5f12"/><stop offset=".86" stop-color="#dcb94f"/><stop offset="1" stop-color="#6b4f14"/>
+</linearGradient>
+<radialGradient id="mGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d4af37" stop-opacity=".38"/><stop offset=".55" stop-color="#d4af37" stop-opacity=".1"/><stop offset="1" stop-color="#d4af37" stop-opacity="0"/></radialGradient>
+<radialGradient id="mSpec" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<radialGradient id="mKb" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="#c9d2dc"/><stop offset=".28" stop-color="#8b949e"/><stop offset=".55" stop-color="#4a5158"/><stop offset=".8" stop-color="#23282e"/><stop offset="1" stop-color="#0d1013"/></radialGradient>
+<linearGradient id="mFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="mRefl" maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="270"><rect x="0" y="196" width="440" height="74" fill="url(#mFade)"/></mask>
+<filter id="mBlur7" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="mBlur3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="mBlur1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.2"/></filter>
+<pattern id="mKnurl" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="none"/><path d="M0 0v5" stroke="#ffffff" stroke-opacity=".07" stroke-width="1"/><path d="M2.5 0v5" stroke="#000000" stroke-opacity=".18" stroke-width="1"/></pattern>
+<pattern id="mBrush" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="none"/><path d="M0 0h4" stroke="#ffffff" stroke-opacity=".05" stroke-width="1"/></pattern>
+<g id="dumbBody">
+<rect x="150" y="106" width="8" height="52" rx="3" fill="url(#mGold)"/>
+<rect x="282" y="106" width="8" height="52" rx="3" fill="url(#mGold)"/>
+<rect x="158" y="112" width="124" height="40" rx="8" fill="url(#mChrome)"/>
+<rect x="158" y="112" width="124" height="40" rx="8" fill="url(#mKnurl)"/>
+<rect x="158" y="114" width="124" height="7" rx="3.5" fill="#ffffff" fill-opacity=".22" filter="url(#mBlur1)"/>
+<g>
+<rect x="132" y="82" width="24" height="100" rx="9" fill="url(#mDark)"/>
+<rect x="44" y="72" width="104" height="104" rx="16" fill="url(#mPlate)"/>
+<rect x="44" y="72" width="104" height="104" rx="16" fill="url(#mBrush)" opacity=".5"/>
+<rect x="45.5" y="73.5" width="101" height="101" rx="14.5" fill="none" stroke="#ffffff" stroke-opacity=".3" stroke-width="1.4"/>
+<rect x="60" y="88" width="72" height="72" rx="12" fill="none" stroke="url(#mGold)" stroke-width="3" stroke-opacity=".85"/>
+<circle cx="96" cy="124" r="13" fill="#0a0c0f"/>
+<circle cx="96" cy="124" r="13" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="1.2"/>
+<ellipse cx="80" cy="98" rx="30" ry="12" fill="url(#mSpec)" opacity=".55" transform="rotate(-16 80 98)"/>
+<path d="M50 160c14 10 78 10 92 0" stroke="#000" stroke-opacity=".35" stroke-width="6" fill="none" filter="url(#mBlur3)"/>
+</g>
+<g transform="translate(440,0) scale(-1,1)">
+<rect x="132" y="82" width="24" height="100" rx="9" fill="url(#mDark)"/>
+<rect x="44" y="72" width="104" height="104" rx="16" fill="url(#mPlate)"/>
+<rect x="44" y="72" width="104" height="104" rx="16" fill="url(#mBrush)" opacity=".5"/>
+<rect x="45.5" y="73.5" width="101" height="101" rx="14.5" fill="none" stroke="#ffffff" stroke-opacity=".3" stroke-width="1.4"/>
+<rect x="60" y="88" width="72" height="72" rx="12" fill="none" stroke="url(#mGold)" stroke-width="3" stroke-opacity=".85"/>
+<circle cx="96" cy="124" r="13" fill="#0a0c0f"/>
+<circle cx="96" cy="124" r="13" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="1.2"/>
+<ellipse cx="80" cy="98" rx="30" ry="12" fill="url(#mSpec)" opacity=".55" transform="rotate(-16 80 98)"/>
+<path d="M50 160c14 10 78 10 92 0" stroke="#000" stroke-opacity=".35" stroke-width="6" fill="none" filter="url(#mBlur3)"/>
+</g>
+</g>
+<g id="kbellBody">
+<path d="M168 116c-6-46 26-74 52-74s58 28 52 74" fill="none" stroke="url(#mChrome)" stroke-width="27" stroke-linecap="round"/>
+<path d="M168 116c-6-46 26-74 52-74s58 28 52 74" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="7" stroke-linecap="round" filter="url(#mBlur1)"/>
+<path d="M146 112h148c10 0 16 8 14 18-14 78-40 108-88 108s-74-30-88-108c-2-10 4-18 14-18z" fill="url(#mKb)"/>
+<path d="M146 112h148c10 0 16 8 14 18-14 78-40 108-88 108s-74-30-88-108c-2-10 4-18 14-18z" fill="url(#mBrush)" opacity=".4"/>
+<path d="M150 118h140" stroke="url(#mGold)" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="176" cy="152" rx="20" ry="34" fill="url(#mSpec)" opacity=".4" transform="rotate(12 176 152)"/>
+<path d="M164 200c14 22 58 22 72 0" stroke="#000" stroke-opacity=".4" stroke-width="7" fill="none" filter="url(#mBlur3)"/>
+</g>
+</defs>
+<symbol id="hero-dumbbell" viewBox="0 0 440 270">
+<ellipse cx="220" cy="128" rx="205" ry="120" fill="url(#mGlow)"/>
+<g mask="url(#mRefl)"><g transform="translate(0,392) scale(1,-1)" opacity=".28" filter="url(#mBlur3)"><use href="#dumbBody"/></g></g>
+<ellipse cx="220" cy="200" rx="128" ry="13" fill="#000" opacity=".75" filter="url(#mBlur7)"/>
+<use href="#dumbBody"/>
+</symbol>
+<symbol id="hero-kettlebell" viewBox="0 0 440 270">
+<ellipse cx="220" cy="140" rx="200" ry="120" fill="url(#mGlow)"/>
+<g mask="url(#mRefl)"><g transform="translate(0,392) scale(1,-1)" opacity=".26" filter="url(#mBlur3)"><use href="#kbellBody"/></g></g>
+<ellipse cx="220" cy="222" rx="92" ry="12" fill="#000" opacity=".75" filter="url(#mBlur7)"/>
+<use href="#kbellBody"/>
+</symbol>
+</svg>
 
-<div class="brand" id="brand"><img id="brandlogo" src="icon-192.png" alt=""><h1>نظام الفرسان</h1><p>إدارة الجيم والصالون</p></div>
+<div class="brand" id="brand"><div class="hero"><svg viewBox="0 0 440 270" role="img" aria-label="دمبل حديد"><use href="#hero-dumbbell"/></svg></div><h1>نظام الفرسان</h1><p>إدارة الجيم والصالون</p></div>
 <div class="top" id="top" hidden>
   <img id="logo" alt="" hidden>
   <div class="nm"><h1 id="gymname">نظام الفرسان</h1><div class="sub" id="gymsub">إدارة الجيم</div></div>
@@ -148,6 +394,7 @@ summary{cursor:pointer;color:var(--gold2);font-weight:700;font-size:.9rem}
   <div class="tabs"><button data-k="gym" class="on">الجيم</button><button data-k="salon">الصالون</button></div>
 
   <section id="gymView">
+    <div class="hero-mini"><svg viewBox="0 0 440 270" role="img" aria-label="دمبل"><use href="#hero-dumbbell"/></svg></div>
     <div class="stats">
       <div class="stat"><b id="sPlayers">0</b><span>لاعب</span></div>
       <div class="stat"><b id="sMonth">0</b><span>محصّل الشهر (جنيه)</span></div>
@@ -335,6 +582,7 @@ const ST={active:'نشط',soon:'قرب يخلص',expired:'منتهي',none:'بد
 function draw(){
   const today=ymd(new Date());
   const salon=mode==='salon';
+  document.body.dataset.k=mode;
   $('gymView').hidden=salon;$('salonView').hidden=!salon;
   document.querySelectorAll('[data-k]').forEach(b=>b.className=b.dataset.k===mode?'on':'');
   if(salon){drawQueue();return}
