@@ -1,7 +1,7 @@
 // دفتر الآجل — service worker
 // بيخزّن هيكل الصفحة بس (HTML + الأيقونات + المانيفست) عشان تفتح بسرعة ومن غير نت.
 // أي طلب على Supabase أو على أي دومين تاني بيعدّي على الشبكة ومش بيتخزن أبدًا.
-const CACHE = 'daftar-shell-v1';
+const CACHE = 'fursan-shell-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
