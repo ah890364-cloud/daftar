@@ -364,11 +364,23 @@ body[data-k="salon"] input,body[data-k="salon"] select{background:#0f1216;box-sh
 <p class="msg" id="msg" role="alert"></p>
 
 <form id="login" hidden>
-  <h2 style="font-size:1.05rem;margin-bottom:12px">دخول</h2>
+  <h2 style="font-size:1.05rem;margin-bottom:6px">دخول</h2>
+  <p class="m" style="margin:0 0 12px">إيميلك وكود الدخول: ٦ أرقام.</p>
+  <input id="emailIn" name="email" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="الإيميل" aria-label="الإيميل" style="text-align:start" required>
+  <input id="codeIn" name="code" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" placeholder="••••••" aria-label="كود الدخول" style="text-align:center;letter-spacing:12px;font-size:1.6rem;font-weight:700" required>
+  <p class="msg" id="pinMsg" role="alert" style="min-height:1.2em;margin:6px 0 0"></p>
+  <button class="btn primary big" type="submit" id="codeBtn">دخول</button>
+  <a class="link" id="forgot" target="_blank" rel="noopener" style="display:block;text-align:center">نسيت الكود؟ كلّم صاحب النظام</a>
+  <button type="button" class="link" id="toemail" style="display:block;width:100%;text-align:center">دخول بالإيميل (لصاحب النظام)</button>
+  <button type="button" class="link" id="tosignup" style="display:block;width:100%;text-align:center">جيم جديد؟ اعمل حساب</button>
+</form>
+
+<form id="loginEmail" hidden>
+  <h2 style="font-size:1.05rem;margin-bottom:12px">دخول بالإيميل</h2>
   <input name="email" type="email" placeholder="الإيميل" aria-label="الإيميل" required>
   <input name="pass" type="password" placeholder="كلمة السر" aria-label="كلمة السر" required>
   <button class="btn primary big" type="submit">دخول</button>
-  <button type="button" class="link" id="tosignup">جيم جديد؟ اعمل حساب</button>
+  <button type="button" class="link" id="backcode" style="display:block;width:100%;text-align:center">رجوع لكود الدخول</button>
 </form>
 
 <form id="signup" hidden>
@@ -380,6 +392,12 @@ body[data-k="salon"] input,body[data-k="salon"] select{background:#0f1216;box-sh
 </form>
 
 <main id="app" hidden>
+  <div id="codeBox" class="card" hidden style="border-color:var(--gold);background:linear-gradient(180deg,rgba(212,175,55,.14),var(--card))">
+    <b style="color:var(--gold2)">كود الدخول بتاعك</b>
+    <div id="codeVal" class="num" style="font-size:2.1rem;font-weight:700;letter-spacing:12px;color:var(--gold2);text-align:center;margin:10px 0"></div>
+    <p class="m" style="margin:0 0 10px">احفظه كويس. هتدخل بيه على الجيم والصالونات وأي نظام تاني من الفرسان. وتقدر تغيّره من الإعدادات لأي حاجة تفتكرها.</p>
+    <button class="btn primary" id="codeOk" type="button" style="width:100%">حفظته</button>
+  </div>
   <div class="tabs"><button data-k="gym" class="on"><svg class="tabico" aria-hidden="true"><use href="#ico-dumb"/></svg><span>الجيم</span></button><button data-k="salon"><svg class="tabico" aria-hidden="true"><use href="#ico-scissor"/></svg><span>الصالون</span></button></div>
 
   <section id="gymView">
@@ -454,6 +472,20 @@ body[data-k="salon"] input,body[data-k="salon"] select{background:#0f1216;box-sh
       <label class="btn ghost" style="text-align:center;position:relative;overflow:hidden">شعار الجيم
         <input id="glogo" type="file" accept="image/*" style="position:absolute;inset:0;opacity:0">
       </label>
+    </div>
+    <div style="border-top:1px dashed var(--line);margin-top:14px;padding-top:12px">
+      <b style="font-size:.9rem">كود الدخول</b>
+      <div class="row" style="align-items:center;margin-top:6px">
+        <b id="cfgCode" class="num" style="font-size:1.5rem;letter-spacing:8px;color:var(--gold2)">—</b>
+        <button class="btn ghost sm" id="codeChange" type="button">تغيير الكود</button>
+      </div>
+      <form id="codeForm" hidden style="margin-top:10px">
+        <input name="c1" type="tel" inputmode="numeric" maxlength="6" dir="ltr" placeholder="الكود الجديد" aria-label="الكود الجديد" style="text-align:center">
+        <input name="c2" type="tel" inputmode="numeric" maxlength="6" dir="ltr" placeholder="تأكيد الكود" aria-label="تأكيد الكود" style="text-align:center;margin-top:8px">
+        <div class="row"><button class="btn primary" type="submit">حفظ الكود</button><button class="btn ghost" id="codeCancel" type="button">إلغاء</button></div>
+      </form>
+      <p class="m" style="margin:6px 0 0;font-size:.75rem">٦ أرقام، ومش رقم سهل زي 123456 أو 111111.</p>
+      <p class="msg" id="chgMsg" role="alert" style="min-height:1.2em;margin:6px 0 0"></p>
     </div>
     <div class="row"><button class="btn primary" id="gsave" type="button">حفظ</button>
     <button class="btn ghost" id="gskip" type="button" hidden>مش دلوقتي</button></div>
@@ -827,9 +859,61 @@ $('addQ').onsubmit=async e=>{
 };
 
 /* ---------- دخول / حساب جديد ---------- */
-$('tosignup').onclick=()=>{$('login').hidden=true;$('signup').hidden=false;clearMsg()};
-$('tologin').onclick=()=>{$('signup').hidden=true;$('login').hidden=false;clearMsg()};
-$('login').onsubmit=async e=>{
+/* ---------- دخول / حساب جديد ---------- */
+const FN_LOGIN=URL_+'/functions/v1/owner-code-login';
+let codeBusy=false;
+function pinMsg(t,ok){const m=$('pinMsg');m.style.color=ok?'var(--ok)':'';m.textContent=t||''}
+function showForm(which){
+  $('login').hidden=which!=='code';$('loginEmail').hidden=which!=='email';$('signup').hidden=which!=='signup';
+  clearMsg();pinMsg('');
+}
+async function codeLogin(raw){
+  if(codeBusy)return;
+  const email=($('emailIn').value||'').trim().toLowerCase();
+  const code=arToEn(raw).replace(/\D/g,'');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){pinMsg('اكتب إيميلك الأول');$('emailIn').focus();return}
+  if(code.length!==6){pinMsg('الكود ٦ أرقام');return}
+  codeBusy=true;
+  const btn=$('codeBtn');btn.disabled=true;pinMsg('بنفتح…',true);
+  try{
+    const r=await fetch(FN_LOGIN,{method:'POST',
+      headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},
+      body:JSON.stringify({email:email,code:code,system:'gym'})});
+    let j={};try{j=await r.json()}catch(_){}
+    if(r.ok&&j.token_hash){
+      const {error}=await db.auth.verifyOtp({type:'magiclink',token_hash:j.token_hash});
+      if(error){pinMsg('حصلت مشكلة في فتح الجلسة. جرّب تاني.');return}
+      $('login').reset();pinMsg('');show();return;
+    }
+    if(r.status===429){
+      const mins=Math.max(1,Math.ceil(Number(j.retry_after||300)/60));
+      pinMsg(j.error==='busy'?'الخدمة مشغولة شوية. جرّب بعد '+mins+' دقيقة.':'محاولات كتير غلط. جرّب تاني بعد '+mins+' دقيقة.');
+      return;
+    }
+    if(r.status===401){
+      const left=Number(j.remaining||0);
+      pinMsg(left>0?'الإيميل أو الكود غلط. فاضل '+left+' محاولة قبل القفل المؤقت.':'الإيميل أو الكود غلط.');
+      return;
+    }
+    if(r.status===400&&j.error==='format'){pinMsg('الكود ٦ أرقام');return}
+    if(j.error==='not_configured'){pinMsg('خدمة الدخول مش متظبطة على السيرفر. كلّم صاحب النظام.');return}
+    pinMsg('مش قادر أدخل دلوقتي. جرّب تاني أو كلّم صاحب النظام.');
+  }catch(e){
+    pinMsg('مفيش اتصال. اتأكد من النت وجرّب تاني.');
+  }finally{codeBusy=false;btn.disabled=false}
+}
+$('login').onsubmit=e=>{e.preventDefault();codeLogin($('codeIn').value)};
+$('codeIn').oninput=e=>{
+  const v=arToEn(e.target.value).replace(/\D/g,'').slice(0,6);
+  if(e.target.value!==v)e.target.value=v;
+  if(v.length===6&&!codeBusy)codeLogin(v);
+};
+$('toemail').onclick=()=>showForm('email');
+$('backcode').onclick=()=>showForm('code');
+$('tosignup').onclick=()=>showForm('signup');
+$('tologin').onclick=()=>showForm('code');
+$('forgot').href='https://wa.me/'+waPhone(OWNER_PHONE)+'?text='+encodeURIComponent('نسيت كود الدخول بتاع نظام الفرسان، ممكن تبعتلي الكود؟');
+$('loginEmail').onsubmit=async e=>{
   e.preventDefault();const f=e.target;clearMsg();
   const {error}=await db.auth.signInWithPassword({email:f.email.value.trim(),password:f.pass.value});
   if(!fail(error)){f.reset();show()}
@@ -849,14 +933,54 @@ $('out').onclick=async()=>{
   pics.clear();rows=[];line=[];done=0;came=new Set();soon=false;mode='gym';paid={total:0,month:0};allDates=false;
   filter='all';closeSheet();$('list').replaceChildren();$('qlist').replaceChildren();
   $('cfgbox').hidden=true;$('reqbox').hidden=true;$('reqwa').hidden=true;$('reqok').hidden=true;
-  $('add').hidden=true;
+  $('add').hidden=true;$('codeBox').hidden=true;$('codeForm').hidden=true;$('chgMsg').textContent='';
   show();
+};
+
+/* ---------- كود الدخول: عرض / تغيير ---------- */
+async function myEmail(){
+  try{const {data}=await db.auth.getUser();return ((data&&data.user&&data.user.email)||'').toLowerCase()}catch(e){return ''}
+}
+async function loadCode(){
+  const em=await myEmail();
+  if(!em){$('cfgCode').textContent='—';return}
+  const {data,error}=await db.from('owner_accounts').select('code,seen').eq('owner_email',em).limit(1);
+  if(error||!data||!data[0]){$('cfgCode').textContent='—';$('codeBox').hidden=true;return}
+  $('cfgCode').textContent=data[0].code;
+  if(data[0].seen===false){$('codeVal').textContent=data[0].code;$('codeBox').hidden=false}
+}
+$('codeOk').onclick=async()=>{
+  $('codeBox').hidden=true;
+  try{await db.rpc('owner_code_seen')}catch(e){}
+};
+$('codeChange').onclick=()=>{const f=$('codeForm');f.hidden=!f.hidden;$('chgMsg').textContent='';if(!f.hidden)f.c1.focus()};
+$('codeCancel').onclick=()=>{$('codeForm').hidden=true;$('chgMsg').textContent=''};
+$('codeForm').onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.target,m=$('chgMsg');m.style.color='';
+  const a=arToEn(f.c1.value).replace(/\D/g,''),b=arToEn(f.c2.value).replace(/\D/g,'');
+  if(a.length!==6){m.textContent='الكود لازم ٦ أرقام';return}
+  if(a!==b){m.textContent='الكودين مش زي بعض';return}
+  const {data,error}=await db.rpc('owner_code_set',{p_code:a});
+  if(error){m.textContent='حصلت مشكلة. جرّب تاني.';return}
+  const r=data||{};
+  if(r.ok!==true){
+    const map={weak:'الكود ده سهل تتوقعه (زي 123456 أو أرقام متكررة). اختار حاجة تانية.',
+               taken:'الكود ده مستخدم عند حد تاني. اختار غيره.',
+               format:'الكود لازم ٦ أرقام',noauth:'لازم تدخل الأول'};
+    m.textContent=map[r.reason]||'مش هينفع نغيّره دلوقتي.';
+    return;
+  }
+  $('cfgCode').textContent=r.code;
+  f.reset();f.hidden=true;
+  m.style.color='var(--ok)';m.textContent='تم. الكود الجديد شغال على كل الأنظمة.';
 };
 
 async function show(){
   const {data}=await db.auth.getSession(),on=!!data.session;
-  $('login').hidden=on;$('signup').hidden=true;$('app').hidden=!on;$('top').hidden=!on;$('brand').hidden=on;
-  if(on){loadGym();load()}else{applyGym(null);gymRow=null;pendingLogo=null;$('cfgbox').hidden=true}
+  $('login').hidden=on;$('loginEmail').hidden=true;$('signup').hidden=true;$('app').hidden=!on;$('top').hidden=!on;$('brand').hidden=on;
+  if(on){loadGym();load();loadCode()}
+  else{applyGym(null);gymRow=null;pendingLogo=null;$('cfgbox').hidden=true;$('codeBox').hidden=true;$('cfgCode').textContent='—';pinMsg('')}
 }
 show();
 </script>
